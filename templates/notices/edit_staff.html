@@ -1,0 +1,331 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Edit Staff Account | Digital Notice Board</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .dashboard-main {
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .staff-form-container {
+            max-width: 750px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .staff-form-container h2 {
+            margin-bottom: 10px;
+        }
+
+        .form-description {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .submit-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .submit-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .cancel-btn {
+            background: #e5e7eb;
+            color: #333;
+            padding: 12px 22px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .cancel-btn:hover {
+            background: #d1d5db;
+        }
+
+        .staff-message {
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+        }
+
+        .staff-message.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .staff-message.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .staff-form-container {
+                padding: 20px;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .form-actions button,
+            .form-actions a {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    {% include 'notices/partials/admin_sidebar.html' %}
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Edit Staff Account</h1>
+                <p>Update the staff member's details, role, or department.</p>
+            </div>
+
+        </header>
+
+
+        <div class="staff-form-container">
+
+            <h2>Update Staff Details</h2>
+
+            <p class="form-description">
+                Editing account:
+                <strong>{{ staff_user.username }}</strong>
+            </p>
+
+
+            {% if messages %}
+
+                {% for message in messages %}
+
+                    <div class="staff-message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+
+            <form method="POST" action="">
+
+                {% csrf_token %}
+
+
+                <div class="form-group">
+
+                    <label for="username">Username *</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        value="{{ staff_user.username }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-row">
+
+                    <div class="form-group">
+
+                        <label for="first_name">First Name</label>
+
+                        <input
+                            type="text"
+                            id="first_name"
+                            name="first_name"
+                            value="{{ staff_user.first_name }}"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="last_name">Last Name</label>
+
+                        <input
+                            type="text"
+                            id="last_name"
+                            name="last_name"
+                            value="{{ staff_user.last_name }}"
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="email">Email Address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        value="{{ staff_user.email }}"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="role">Staff Role *</label>
+
+                    <select id="role" name="role" required>
+
+                        <option value="HOD"
+                            {% if staff_profile.role == 'HOD' %}selected{% endif %}>
+                            Head of Department (HOD)
+                        </option>
+
+                        <option value="Coordinator"
+                            {% if staff_profile.role == 'Coordinator' %}selected{% endif %}>
+                            Coordinator
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="department">Department *</label>
+
+                    <select id="department" name="department" required>
+
+                        {% for department in departments %}
+
+                            <option
+                                value="{{ department.id }}"
+                                {% if staff_profile.department_id == department.id %}selected{% endif %}
+                            >
+                                {{ department.name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <button type="submit" class="submit-btn">
+                        Save Changes
+                    </button>
+
+                    <a href="{% url 'manage_staff' %}" class="cancel-btn">
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <footer class="dashboard-footer">
+            <p>Digital Notice Board System</p>
+        </footer>
+
+    </main>
+
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const messages = document.querySelectorAll(".staff-message");
+
+            messages.forEach(function (message) {
+
+                setTimeout(function () {
+                    message.style.display = "none";
+                }, 3000);
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

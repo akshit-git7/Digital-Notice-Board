@@ -1,0 +1,18 @@
+Start
+
+.\.venv\Scripts\Activate.ps1
+
+python manage.py runserver
+
+
+
+
+
+http://127.0.0.1:8000/
+
+
+
+
+cd "D:\Digital Notice Board"
+.\.venv\Scripts\Activate.ps1
+python manage.py runserver

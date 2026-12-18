@@ -1,0 +1,420 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | Digital Notice Board</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .session-message {
+            padding: 14px 18px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .session-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .session-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .session-message.fade-out {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+
+        .dashboard-role-info {
+            margin-top: 12px;
+            padding: 14px 18px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .dashboard-role-info p {
+            margin: 5px 0;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+
+            .dashboard-table-wrapper {
+                overflow-x: auto;
+            }
+
+            .dashboard-table {
+                min-width: 750px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    {% include 'notices/partials/admin_sidebar.html' %}
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+
+            <div>
+                <h1>
+
+                    {% if user.staff_profile.role == 'Super Admin' %}
+                        Super Admin Dashboard
+
+                    {% elif user.staff_profile.role == 'HOD' %}
+                        HOD Dashboard
+
+                    {% else %}
+                        Coordinator Dashboard
+                    {% endif %}
+
+                </h1>
+
+                <p>
+                    Welcome to the Digital Notice Board Administration Panel.
+                </p>
+            </div>
+
+            <a href="{% url 'add_notice' %}" class="dashboard-add-button">
+                + Add New Notice
+            </a>
+
+        </header>
+
+
+        <section class="dashboard-role-info">
+
+            <p>
+                <strong>Role:</strong>
+                {{ user.staff_profile.role }}
+            </p>
+
+            {% if user.staff_profile.department %}
+
+                <p>
+                    <strong>Department:</strong>
+                    {{ user.staff_profile.department.name }}
+                </p>
+
+            {% else %}
+
+                <p>
+                    <strong>Department:</strong>
+                    All Departments
+                </p>
+
+            {% endif %}
+
+        </section>
+
+
+        {% if messages %}
+
+            <div id="session-messages">
+
+                {% for message in messages %}
+
+                    <div class="session-message
+                        {% if message.tags == 'success' %}success
+                        {% elif message.tags == 'error' %}error
+                        {% endif %}">
+
+                        {{ message }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% endif %}
+
+
+        <section class="dashboard-stats">
+
+            <div class="stat-card">
+
+                <div>
+
+                    <p>
+
+                        {% if user.staff_profile.role == 'Super Admin' %}
+                            Total Published Notices
+                        {% else %}
+                            Department Notices
+                        {% endif %}
+
+                    </p>
+
+                    <h2>{{ notices|length }}</h2>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <section class="dashboard-content">
+
+            <div class="dashboard-section-heading">
+
+                <div>
+
+                    <h2>Notice Management</h2>
+
+                    {% if user.staff_profile.role == 'Super Admin' %}
+
+                        <p>View and manage notices across all departments.</p>
+
+                    {% else %}
+
+                        <p>View and manage notices belonging to your department.</p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            {% if notices %}
+
+                <div class="dashboard-table-wrapper">
+
+                    <table class="dashboard-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Notice Title</th>
+                                <th>Department</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Published Date</th>
+                                <th>Expiry Date</th>
+                                <th>Actions</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for notice in notices %}
+
+                                <tr>
+
+                                    <td class="table-title">
+                                        {{ notice.title }}
+                                    </td>
+
+                                    <td>
+                                        {{ notice.department|default:"Not Assigned" }}
+                                    </td>
+
+                                    <td>
+                                        {{ notice.category_ref|default:"Uncategorized" }}
+                                    </td>
+
+                                    <td>
+
+                                        <span class="priority-badge
+                                            {% if notice.priority == 'Urgent' %}
+                                                urgent
+                                            {% else %}
+                                                normal
+                                            {% endif %}">
+
+                                            {{ notice.priority }}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+                                        {{ notice.published_date|date:"d M Y" }}
+                                    </td>
+
+                                    <td>
+                                        {{ notice.expiry_date|default:"No expiry" }}
+                                    </td>
+
+                                    <td class="table-actions">
+
+                                        <a href="{% url 'edit_notice' notice.id %}"
+                                           class="edit-button">
+                                            Edit
+                                        </a>
+
+                                        <form method="POST"
+                                              action="{% url 'delete_notice' notice.id %}"
+                                              onsubmit="return confirm('Are you sure you want to delete this notice?');">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="delete-button">
+                                                Delete
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-dashboard">
+
+                    <h3>No Notices Published Yet</h3>
+
+                    <p>
+
+                        {% if user.staff_profile.role == 'Super Admin' %}
+                            No notices have been published yet.
+                        {% else %}
+                            Your department does not have any notices yet.
+                        {% endif %}
+
+                    </p>
+
+                    <a href="{% url 'add_notice' %}" class="dashboard-add-button">
+                        Add Your First Notice
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        {% if user.staff_profile.role == 'Super Admin' %}
+
+            <section class="dashboard-category">
+
+                <div>
+
+                    <h2>Category Management</h2>
+
+                    <p>
+                        Create and manage categories shared across
+                        all institutional departments.
+                    </p>
+
+                </div>
+
+                <a href="{% url 'manage_categories' %}" class="category-manage-button">
+                    Manage Categories
+                </a>
+
+            </section>
+
+
+            <section class="dashboard-category">
+
+                <div>
+
+                    <h2>Department Management</h2>
+
+                    <p>
+                        Create, edit and manage institutional departments.
+                        Departments can be assigned to HODs, Coordinators
+                        and notices.
+                    </p>
+
+                </div>
+
+                <a href="{% url 'manage_departments' %}" class="category-manage-button">
+                    Manage Departments
+                </a>
+
+            </section>
+
+
+            <section class="dashboard-category">
+
+                <div>
+
+                    <h2>Staff Management</h2>
+
+                    <p>
+                        Create HOD and Coordinator accounts, assign departments,
+                        update staff information, reset passwords and manage
+                        account activation.
+                    </p>
+
+                </div>
+
+                <a href="{% url 'manage_staff' %}" class="category-manage-button">
+                    Manage Staff
+                </a>
+
+            </section>
+
+        {% endif %}
+
+
+        <footer class="dashboard-footer">
+
+            <p>Digital Notice Board System</p>
+
+        </footer>
+
+    </main>
+
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const messages = document.querySelectorAll(".session-message");
+
+            messages.forEach(function (message) {
+
+                setTimeout(function () {
+
+                    message.classList.add("fade-out");
+
+                    setTimeout(function () {
+                        message.remove();
+                    }, 500);
+
+                }, 3000);
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

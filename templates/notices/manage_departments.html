@@ -1,0 +1,438 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Departments | Digital Notice Board</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        .dashboard-main {
+            min-width: 0;
+            box-sizing: border-box;
+        }
+
+        .department-message {
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .department-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .department-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .department-message.fade-out {
+            opacity: 0;
+            transform: translateY(-8px);
+        }
+
+        .dashboard-main > .admin-form-card {
+            display: block;
+            width: 100%;
+            max-width: 760px;
+            box-sizing: border-box;
+            margin: 25px 0 30px 0 !important;
+            float: none;
+            position: relative;
+            left: auto;
+            right: auto;
+            transform: none;
+            align-self: flex-start;
+        }
+
+        .department-add-form,
+        .department-edit-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .department-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .department-input-group label {
+            font-weight: 600;
+        }
+
+        .department-input-group input[type="text"],
+        .department-input-group textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .department-input-group textarea {
+            min-height: 75px;
+            resize: vertical;
+        }
+
+        .department-add-form button {
+            align-self: flex-start;
+        }
+
+        .department-list-item {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+
+        .department-name {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .department-description {
+            color: #6b7280;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .department-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .edit-button,
+        .delete-button {
+            padding: 9px 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .edit-button {
+            background-color: #2563eb;
+            color: white;
+        }
+
+        .delete-button {
+            background-color: #dc2626;
+            color: white;
+        }
+
+        .department-edit-form {
+            padding-top: 15px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .department-edit-form[hidden] {
+            display: none;
+        }
+
+        .department-form-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cancel-button {
+            padding: 9px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            background: white;
+            cursor: pointer;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard-main > .admin-form-card {
+                max-width: 100%;
+            }
+
+            .department-list-item {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-page">
+
+    {% include 'notices/partials/admin_sidebar.html' %}
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Manage Departments</h1>
+                <p>Create and organize departments within your institution.</p>
+            </div>
+        </header>
+
+
+        {% if messages %}
+            <div class="department-messages">
+
+                {% for message in messages %}
+                    <div class="department-message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+
+            </div>
+        {% endif %}
+
+
+        <!-- Add New Department -->
+        <section class="admin-form-card">
+
+            <div class="admin-form-heading">
+                <h2>Add New Department</h2>
+                <p>Create a department for institutional notices and staff assignments.</p>
+            </div>
+
+            <form method="POST"
+                  action="{% url 'add_department' %}"
+                  class="department-add-form">
+
+                {% csrf_token %}
+
+                <div class="department-input-group">
+
+                    <label for="name">Department Name</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        maxlength="100"
+                        placeholder="Enter department name"
+                        required
+                    >
+
+                </div>
+
+                <div class="department-input-group">
+
+                    <label for="description">Department Description</label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        placeholder="Describe the department"
+                    ></textarea>
+
+                </div>
+
+                <button type="submit" class="dashboard-add-button">
+                    + Add Department
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- Existing Departments -->
+        <section class="dashboard-content department-list-section">
+
+            <div class="dashboard-section-heading">
+                <h2>Existing Departments</h2>
+                <p>View and manage your institutional departments.</p>
+            </div>
+
+
+            {% if departments %}
+
+                <div class="department-list">
+
+                    {% for department in departments %}
+
+                        <div class="department-list-item">
+
+                            <div>
+
+                                <div class="department-name">
+                                    {{ department.name }}
+                                </div>
+
+                                <p class="department-description">
+                                    {{ department.description|default:"No description added." }}
+                                </p>
+
+                            </div>
+
+
+                            <div class="department-actions">
+
+                                <button
+                                    type="button"
+                                    class="edit-button"
+                                    onclick="toggleEditForm('{{ department.id }}')"
+                                >
+                                    Edit
+                                </button>
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'delete_department' department.id %}"
+                                    onsubmit="return confirm('Are you sure you want to delete this department? Departments assigned to notices or staff cannot be deleted.');"
+                                >
+
+                                    {% csrf_token %}
+
+                                    <button type="submit" class="delete-button">
+                                        Delete
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+
+                            <!-- Edit Department Form -->
+                            <form
+                                method="POST"
+                                action="{% url 'edit_department' department.id %}"
+                                class="department-edit-form"
+                                id="edit-form-{{ department.id }}"
+                                hidden
+                            >
+
+                                {% csrf_token %}
+
+                                <div class="department-input-group">
+
+                                    <label for="edit-name-{{ department.id }}">
+                                        Department Name
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="edit-name-{{ department.id }}"
+                                        name="name"
+                                        maxlength="100"
+                                        value="{{ department.name }}"
+                                        required
+                                    >
+
+                                </div>
+
+
+                                <div class="department-input-group">
+
+                                    <label for="edit-description-{{ department.id }}">
+                                        Department Description
+                                    </label>
+
+                                    <textarea
+                                        id="edit-description-{{ department.id }}"
+                                        name="description"
+                                    >{{ department.description }}</textarea>
+
+                                </div>
+
+
+                                <div class="department-form-buttons">
+
+                                    <button type="submit" class="edit-button">
+                                        Save Changes
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        class="cancel-button"
+                                        onclick="toggleEditForm('{{ department.id }}')"
+                                    >
+                                        Cancel
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-dashboard">
+                    <h3>No Departments Found</h3>
+                    <p>You have not created any departments yet.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+
+        <footer class="dashboard-footer">
+            <p>Digital Notice Board System</p>
+        </footer>
+
+    </main>
+
+
+    <script>
+
+        function toggleEditForm(departmentId) {
+
+            const form = document.getElementById(
+                "edit-form-" + departmentId
+            );
+
+            form.hidden = !form.hidden;
+
+        }
+
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const messages = document.querySelectorAll(".department-message");
+
+            messages.forEach(function (message) {
+
+                setTimeout(function () {
+
+                    message.classList.add("fade-out");
+
+                    setTimeout(function () {
+                        message.remove();
+                    }, 500);
+
+                }, 3000);
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

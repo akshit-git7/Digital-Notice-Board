@@ -1,0 +1,280 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Digital Notice Board</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+    <style>
+        /* Notice Category Badge */
+        .notice-category {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+
+        /* Category Description */
+        .notice-category-description {
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-top: 0;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+
+        <div class="logo">
+            Digital Notice Board
+        </div>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="#notices">Notices</a>
+            <a href="{% url 'admin_login' %}" class="login-button">
+                Admin Login
+            </a>
+        </div>
+
+    </nav>
+
+
+    <!-- Hero Section -->
+    <section class="hero">
+
+        <h1>Digital Notice Board</h1>
+
+        <p>
+            Stay updated with the latest announcements and information.
+        </p>
+
+    </section>
+
+
+    <!-- Search Section -->
+    <section class="search-section">
+
+        <h2>Find Notices</h2>
+
+        <p>Search for announcements or filter them by category and department.</p>
+
+        <form method="GET" action="{% url 'home' %}" class="search-box">
+
+            <!-- Search Input -->
+            <input
+                type="text"
+                name="q"
+                placeholder="Search notices..."
+                value="{{ search_query }}"
+            >
+
+            <!-- Category Filter -->
+            <select name="category">
+
+                <option value="">All Categories</option>
+
+                {% for category in categories %}
+
+                    <option
+                        value="{{ category.id }}"
+                        {% if selected_category == category.id|stringformat:"s" %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ category.name }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <!-- Department Filter -->
+            <select name="department">
+
+                <option value="">All Departments</option>
+
+                {% for department in departments %}
+
+                    <option
+                        value="{{ department.id }}"
+                        {% if selected_department == department.id|stringformat:"s" %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ department.name }}
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit">Search</button>
+
+        </form>
+
+        <br>
+
+        <a href="{% url 'home' %}">Clear Filters</a>
+
+    </section>
+
+
+    <!-- Latest Notices Section -->
+    <section class="latest-notices" id="notices">
+
+        <div class="section-heading">
+
+            <div>
+                <h2>Latest Notices</h2>
+                <p>Stay informed about the latest updates.</p>
+            </div>
+
+        </div>
+
+
+        <div class="notice-container">
+
+            {% if notices %}
+
+                {% for notice in notices %}
+
+                    <div class="notice-card">
+
+                        <!-- Notice Category Badge -->
+                        <span
+                            class="notice-category"
+                            style="background-color: {{ notice.category_ref.color }};"
+                        >
+                            {{ notice.category_ref.name|default:"Uncategorized" }}
+                        </span>
+
+                        <!-- Category Description -->
+                        {% if notice.category_ref.description %}
+
+                            <p class="notice-category-description">
+                                {{ notice.category_ref.description }}
+                            </p>
+
+                        {% endif %}
+
+
+                        <!-- Notice Details -->
+                        <h3>{{ notice.title }}</h3>
+
+                        <p>
+                            {{ notice.description|truncatewords:25 }}
+                        </p>
+
+
+                        <!-- Notice Department -->
+                        <p>
+                            <strong>Department:</strong>
+
+                            {% if notice.department %}
+                                {{ notice.department.name }}
+                            {% else %}
+                                Not Assigned
+                            {% endif %}
+                        </p>
+
+
+                        <!-- Notice Footer -->
+                        <div class="notice-footer">
+
+                            <span>
+                                {{ notice.published_date|date:"d M Y" }}
+                            </span>
+
+                            <a href="{% url 'notice_detail' notice.id %}">
+                                View Details
+                            </a>
+
+                        </div>
+
+
+                        <!-- Notice Priority -->
+                        <p>
+                            <strong>Priority:</strong>
+                            {{ notice.priority }}
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No notices found.</p>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+
+    <!-- About Section -->
+    <section class="about-section">
+
+        <h2>About the Notice Board</h2>
+
+        <p>
+            The Digital Notice Board provides a centralized platform
+            for students and staff to access institutional announcements.
+            Users can search, filter by department and category, and view
+            notices without creating an account.
+        </p>
+
+    </section>
+
+
+    <!-- Footer -->
+    <footer class="footer">
+
+        <div class="footer-content">
+
+            <div>
+                <h3>Digital Notice Board</h3>
+
+                <p>
+                    A simple and accessible platform for institutional
+                    announcements and updates.
+                </p>
+            </div>
+
+            <div>
+                <h4>Quick Links</h4>
+
+                <a href="{% url 'home' %}">Home</a>
+                <a href="#notices">Notices</a>
+                <a href="{% url 'admin_login' %}">Admin Login</a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+
+            <p>Digital Notice Board System</p>
+
+        </div>
+
+    </footer>
+
+</body>
+
+</html>

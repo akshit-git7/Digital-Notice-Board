@@ -1,0 +1,85 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Login | Digital Notice Board</title>
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+
+<body class="login-page">
+
+    <nav class="navbar">
+        <div class="logo">Digital Notice Board</div>
+
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Back to Home</a>
+        </div>
+    </nav>
+
+    <main class="login-container">
+
+        <div class="login-card">
+
+            <div class="login-heading">
+                <h1>Administrator Login</h1>
+                <p>Sign in to manage institutional notices.</p>
+            </div>
+
+            {% if error %}
+                <div class="login-error">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <div class="login-form-group">
+                    <label for="username">Username</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username"
+                        required
+                    >
+                </div>
+
+                <div class="login-form-group">
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="login-submit">
+                    Sign In
+                </button>
+
+            </form>
+
+        </div>
+
+    </main>
+
+    <footer class="footer login-footer">
+        <div class="footer-bottom">
+            <p>Digital Notice Board System</p>
+        </div>
+    </footer>
+
+</body>
+</html>
